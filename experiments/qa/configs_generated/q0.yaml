@@ -11,7 +11,7 @@ experiment:
   seed: 42
 llm:
   backend: bedrock
-  model: claude-sonnet-4-5-20250514
+  model: claude-sonnet-4.5
   region_name: us-east-1
   max_new_tokens: 200
   temperature: 0.0

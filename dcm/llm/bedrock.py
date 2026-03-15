@@ -1,7 +1,11 @@
 """AWS Bedrock backend for Claude models."""
 
 import json
+import logging
+import time
 from typing import List, Optional
+
+logger = logging.getLogger(__name__)
 
 from .base import LLMBackend, GenerationConfig
 from .utils import parse_prompt_sections
@@ -84,17 +88,22 @@ class BedrockBackend(LLMBackend):
         if system_content:
             body["system"] = system_content
 
-        response = self.client.invoke_model(
-            modelId=self.model_id,
-            body=json.dumps(body),
-            contentType="application/json",
-            accept="application/json",
-        )
-
-        response_body = json.loads(response["body"].read())
-
-        # Extract text from response
-        return response_body["content"][0]["text"].strip()
+        max_retries = 8
+        for attempt in range(max_retries):
+            try:
+                response = self.client.invoke_model(
+                    modelId=self.model_id,
+                    body=json.dumps(body),
+                    contentType="application/json",
+                    accept="application/json",
+                )
+                response_body = json.loads(response["body"].read())
+                return response_body["content"][0]["text"].strip()
+            except self.client.exceptions.ThrottlingException:
+                delay = min(2 ** attempt, 60)
+                logger.warning(f"Throttled, retrying in {delay}s (attempt {attempt + 1})")
+                time.sleep(delay)
+        raise RuntimeError(f"Bedrock throttled after {max_retries} retries")
 
     def generate_batch(self, prompts: List[str], **kwargs) -> List[str]:
         """Generate completions for multiple prompts (sequential)."""

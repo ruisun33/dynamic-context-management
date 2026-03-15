@@ -54,7 +54,7 @@ def make_base_config(prerendered_dir, output_dir, exp_name, budget_value):
         },
         'llm': {
             'backend': 'bedrock',
-            'model': 'claude-sonnet-4-5-20250514',
+            'model': 'claude-sonnet-4.5',
             'region_name': 'us-east-1',
             'max_new_tokens': 200,
             'temperature': 0.0,
@@ -179,7 +179,7 @@ def main():
         save_config(config, config_path)
         experiments.append((exp_name, config_path))
 
-    # Baselines × 1 (budget-independent, use medium)
+    # Baselines × 1 (budget-independent, run train+test for completeness)
     if not args.skip_baselines:
         for key, selector_type in BASELINE_SELECTORS.items():
             exp_name = key
