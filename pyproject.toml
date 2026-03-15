@@ -1,0 +1,85 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dcm"
+version = "0.1.0"
+description = "Dynamic Context Management for LLMs via Primal-Dual Thompson Sampling"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Your Name", email = "your.email@example.com"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.21.0",
+    "tqdm>=4.62.0",
+    "datasets>=2.14.0",
+    "matplotlib>=3.5.0",
+    "seaborn>=0.11.0",
+]
+
+[project.optional-dependencies]
+openai = ["openai>=1.0.0"]
+anthropic = ["anthropic>=0.18.0"]
+huggingface = ["transformers>=4.30.0", "torch>=2.0.0", "accelerate>=0.20.0"]
+vllm = ["vllm>=0.3.0"]
+tiktoken = ["tiktoken>=0.5.0"]
+all = [
+    "openai>=1.0.0",
+    "anthropic>=0.18.0",
+    "transformers>=4.30.0",
+    "torch>=2.0.0",
+    "accelerate>=0.20.0",
+    "tiktoken>=0.5.0",
+    "rapidfuzz>=3.0.0",
+]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+]
+
+[project.scripts]
+dcm-run = "dcm.scripts.run_experiment:main"
+
+[project.urls]
+Homepage = "https://github.com/yourusername/dcm"
+Documentation = "https://github.com/yourusername/dcm#readme"
+Repository = "https://github.com/yourusername/dcm"
+Issues = "https://github.com/yourusername/dcm/issues"
+
+[tool.setuptools.packages.find]
+include = ["dcm*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py39", "py310", "py311"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "W", "I", "N", "D", "UP", "B", "C4"]
+ignore = ["D100", "D104", "D107", "D203", "D213"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --cov=dcm --cov-report=term-missing"

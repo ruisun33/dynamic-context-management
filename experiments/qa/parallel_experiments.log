@@ -1,0 +1,17 @@
+======================================================================
+Running 18 experiments in parallel (4 at a time)
+======================================================================
+
+Starting: ts_tight
+Starting: ts_medium
+Starting: ts_loose
+Starting: q0_tight
+❌ Failed: q0_tight
+Starting: q0_medium
+❌ Failed: q0_medium
+Starting: q0_loose
+❌ Failed: q0_loose
+Starting: q2_tight
+❌ Failed: q2_tight
+Starting: q2_medium
+❌ Failed: q2_medium

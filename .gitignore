@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Large data files - download separately
+data/
+experiment_results/qa/prerendered/
+experiment_results/qa/rendered_prompts/
+experiment_results/qa/prerendered/logs/
+
+# Archive of old experiments
+archive_old_files/
+
+# Notebooks
+*.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude/Kiro settings
+.claude/
+.kiro/

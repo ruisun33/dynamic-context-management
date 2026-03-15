@@ -1,0 +1,107 @@
+# QA Policy Selection Experiment Configuration
+
+# Dataset paths
+data:
+  train_path: "data/2wikimultihop/train.json"
+  test_path: "data/2wikimultihop/dev.json"
+  train_samples: 1000  # Large-scale but feasible experiment
+  test_samples: 200
+
+# Experiment mode
+experiment:
+  mode: "train_then_test"  # Options: "train_then_test", "train_only"
+  checkpoint_every: 100  # Save checkpoint every N samples
+  seed: 42
+
+# LLM Backend
+llm:
+  backend: "bedrock"  # Options: "bedrock", "openai", etc.
+  model: "claude-opus-4.5"
+  region_name: "us-east-1"
+  max_new_tokens: 200
+  temperature: 0.0
+
+# Reward configuration
+reward:
+  type: "f1"  # Options: "em", "f1", "hybrid", "llm_judge"
+  success_threshold: 0.5  # Threshold for binarizing reward in TS
+
+# Budget constraints
+budget:
+  max_tokens: 4096  # Hard cap (model context limit)
+  target_tokens: 1536  # Soft target (average budget)
+
+# Policies (arms)
+policies:
+  - name: "Q0_RawPrompt"
+    enabled: true
+    # No hyperparams needed
+
+  - name: "Q2_FixedTopKEvidence"
+    enabled: true
+    hyperparams:
+      top_k: 3
+      scoring_method: "keyword"
+
+  - name: "Q3_EntityPinning"
+    enabled: true
+    hyperparams:
+      max_pinned_lines: 15
+      recency_ratio: 0.3
+      use_llm_extraction: true
+
+  - name: "Q4_HybridPinRecency"
+    enabled: true
+    hyperparams:
+      pin_ratio: 0.5
+      use_llm_extraction: true
+
+  - name: "Q5_EvidenceSummarization"
+    enabled: true
+    hyperparams:
+      verbatim_last_k: 2
+      summary_ratio: 0.3
+      use_llm_summarization: true
+
+# Policy selection methods
+selectors:
+  - type: "fixed"
+    enabled: true
+    fixed_policy: "Q0_RawPrompt"  # Baseline - original prompt
+
+  - type: "fixed"
+    enabled: true
+    fixed_policy: "Q2_FixedTopKEvidence"
+
+  - type: "fixed"
+    enabled: true
+    fixed_policy: "Q3_EntityPinning"
+
+  - type: "fixed"
+    enabled: true
+    fixed_policy: "Q4_HybridPinRecency"
+
+  - type: "fixed"
+    enabled: true
+    fixed_policy: "Q5_EvidenceSummarization"
+
+  - type: "random"
+    enabled: true
+    seed: 42
+
+  - type: "thompson_sampling"
+    enabled: true
+    config:
+      dual_lr: 0.001
+      success_threshold: 0.5
+      normalize_cost: true
+      lambda_init: 0.0
+      lambda_max: 10.0
+      seed: 42
+
+# Output configuration
+output:
+  results_dir: "experiment_results/qa"
+  save_individual_results: true  # Save per-sample results
+  save_final_only: false  # Only save final summary
+  save_rendered_prompts: true  # Save full rendered prompts for each arm (can be large)

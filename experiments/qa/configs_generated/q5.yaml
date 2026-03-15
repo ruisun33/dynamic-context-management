@@ -1,0 +1,52 @@
+data:
+  train_path: data/2wikimultihop/train.json
+  test_path: data/2wikimultihop/dev.json
+  train_samples: 5000
+  test_samples: 200
+  prerendered_dir: data/2wikimultihop/prerendered
+  use_prerendered: true
+experiment:
+  mode: train_then_test
+  checkpoint_every: 100
+  seed: 42
+llm:
+  backend: bedrock
+  model: claude-sonnet-4-5-20250514
+  region_name: us-east-1
+  max_new_tokens: 200
+  temperature: 0.0
+reward:
+  type: f1
+  success_threshold: 0.5
+budget:
+  max_tokens: 4096
+  target_tokens: 800
+policies:
+- name: Q0_RawPrompt
+  enabled: true
+- name: Q2_FixedTopKEvidence
+  enabled: true
+  hyperparams:
+    top_k: 3
+    scoring_method: keyword
+- name: Q3_EntityPinning
+  enabled: true
+  hyperparams:
+    max_pinned_lines: 15
+    recency_ratio: 0.3
+    use_llm_extraction: false
+- name: Q5_EvidenceSummarization
+  enabled: true
+  hyperparams:
+    verbatim_last_k: 2
+    summary_ratio: 0.3
+    use_llm_summarization: false
+selectors:
+- type: fixed
+  enabled: true
+  fixed_policy: Q5_EvidenceSummarization
+output:
+  results_dir: experiment_results/qa/prerendered/q5
+  save_individual_results: true
+  save_final_only: false
+  save_rendered_prompts: false
