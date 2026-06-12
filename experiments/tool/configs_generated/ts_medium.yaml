@@ -1,0 +1,32 @@
+data:
+  prerendered_dir: data/toolbench/prerendered
+  train_samples: 5000
+  eval_samples: null
+experiment:
+  mode: train_then_test
+  checkpoint_every: 100
+  seed: 42
+llm:
+  backend: bedrock
+  model: claude-sonnet-4.5
+  region_name: us-east-1
+  max_new_tokens: 300
+  temperature: 0.0
+reward:
+  type: f1
+  success_threshold: 0.5
+budget:
+  max_tokens: 4096
+  target_tokens: 2000
+selectors:
+- type: thompson_sampling
+  enabled: true
+  config:
+    dual_lr: 0.001
+    success_threshold: 0.5
+    normalize_cost: true
+    lambda_init: 0.0
+    lambda_max: 10.0
+    seed: 42
+output:
+  results_dir: experiment_results/tool/prerendered/ts_medium
